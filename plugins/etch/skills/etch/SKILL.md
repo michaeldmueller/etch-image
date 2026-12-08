@@ -7,7 +7,7 @@ allowed-tools: Bash(etch:*), Bash(npx -y etch-image:*), Bash(command -v etch)
 
 # Etch
 
-`etch` is a command-line tool that turns a prompt into a PNG, or edits existing images with a prompt. It supports OpenAI (`gpt-image-*`), Gemini (`gemini-*-image`), and FLUX (`flux-*`) models. Full documentation: https://github.com/michaeldmueller/etch-image
+`etch` is a command-line tool that turns a prompt into an image file, or edits existing images with a prompt. It supports OpenAI (`gpt-image-*`), Gemini (`gemini-*-image`), and FLUX (`flux-*`) models. Full documentation: https://github.com/michaeldmueller/etch-image
 
 If `$ARGUMENTS` is not empty, treat it as the prompt and generate an image from it.
 
@@ -59,6 +59,7 @@ Report `path` (or every entry in `paths`) to the user, and quote `cost_usd`. Run
 
 - Each run costs real money (a few cents to a few dollars at top quality and size). Make one image unless the user asks for variations, and ask before generating more than four or using `--quality max` or 4K and larger sizes.
 - Write prompts that describe the subject, style, composition, colors, and background explicitly. The model only sees the prompt, not the conversation.
+- Read the saved location from `path` in the JSON output rather than assuming the `-o` name: Gemini returns JPEG for images without transparency, and the extension is corrected to match (`out.png` becomes `out.jpg`).
 - To edit or restyle an existing image, pass it as an input file rather than describing it in the prompt.
 - When the output file already exists, the command exits with code 1 instead of overwriting. Choose another name or confirm with the user before adding `--force`.
 - If you can view image files, open the result to check it matches the request before reporting back.

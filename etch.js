@@ -134,6 +134,28 @@ function extraOutputPaths(taken, extra, { output, outputDir, force }) {
   return paths;
 }
 
+// Providers return PNG, except Gemini, which sends JPEG for opaque images.
+function detectExtension(buffer) {
+  if (buffer[0] === 0xff && buffer[1] === 0xd8) return ".jpg";
+  if (buffer.subarray(8, 12).toString("latin1") === "WEBP") return ".webp";
+  return ".png";
+}
+
+// Returns the path to save under so the extension matches the image data. A corrected name
+// never lands on an existing file unless --force is set; it gets a -N suffix instead.
+function matchExtension(file, buffer, taken, force) {
+  const actual = detectExtension(buffer);
+  const ext = path.extname(file);
+  const current = ext.toLowerCase() === ".jpeg" ? ".jpg" : ext.toLowerCase();
+  if (current === actual) return file;
+  const base = file.slice(0, file.length - ext.length);
+  let candidate = `${base}${actual}`;
+  for (let n = 2; taken.has(candidate) || (!force && fs.existsSync(candidate)); n++) {
+    candidate = `${base}-${n}${actual}`;
+  }
+  return candidate;
+}
+
 function printConfig(settings) {
   console.log(`Config file: ${CONFIG_PATH}${fs.existsSync(CONFIG_PATH) ? "" : " (not found)"}\n`);
   console.log("Effective defaults:\n");
@@ -211,12 +233,6 @@ function parseArgs(argv) {
   const prompt = positional[positional.length - 1];
   const sourceImages = positional.slice(0, -1);
 
-  if (output) {
-    const ext = path.extname(output).toLowerCase();
-    if (ext && ext !== ".png") {
-      console.error(`Warning: images are saved as PNG regardless of the extension (${output}).`);
-    }
-  }
   const outputs = outputPaths(output, count, outputDir);
   const existing = outputs.filter((file) => fs.existsSync(file));
   if (existing.length > 0 && !force) {
@@ -292,8 +308,19 @@ async function main() {
   // A request that returned several images gets extra names after the requested ones.
   const saved = outputs.slice(0, buffers.length);
   if (buffers.length > saved.length) saved.push(...extraOutputPaths(saved, buffers.length - saved.length, naming));
-  saved.forEach((file, idx) => fs.writeFileSync(file, buffers[idx]));
+  const renamed = [];
+  saved.forEach((file, idx) => {
+    const target = matchExtension(file, buffers[idx], new Set(saved.slice(0, idx)), naming.force);
+    if (target !== file) renamed.push([file, target]);
+    saved[idx] = target;
+    fs.writeFileSync(target, buffers[idx]);
+  });
   clearSpinner();
+  if (naming.output && !jsonMode) {
+    for (const [from, to] of renamed) {
+      console.error(`Note: the image is ${path.extname(to) === ".jpg" ? "JPEG" : path.extname(to).slice(1).toUpperCase()} data, so it was saved as ${to} instead of ${from}.`);
+    }
+  }
 
   if (jsonMode) {
     const paths = saved.map((file) => path.resolve(file));

@@ -56,13 +56,13 @@ The last positional argument is always the prompt. Anything before it is treated
 - **No input files** → generate a new image from the prompt.
 - **One or more input files** → edit those images using the prompt.
 
-The result is saved as a PNG. Pass `-o <path>` to choose the file, or leave it out and Etch generates a name and outputs it in the current directory (or in `output_dir` from your config).
+The result is saved as a PNG, or as a JPEG when the provider returns one (Gemini does for images without transparency); the file extension always matches the data, so `-o out.png` can end up as `out.jpg`. Pass `-o <path>` to choose the file, or leave it out and Etch generates a name and outputs it in the current directory (or in `output_dir` from your config).
 
 ### Options
 
 | Flag | Description |
 |------|-------------|
-| `-o, --output <path>` | Where to save the image (default: an auto-named PNG in the current directory). Never overwrites an existing file unless `--force` is given |
+| `-o, --output <path>` | Where to save the image (default: an auto-named file in the current directory). Never overwrites an existing file unless `--force` is given |
 | `-n, --count <n>` | Number of images to generate, 1 to 10 (default: 1). With `-o`, files get a `-1`, `-2`, ... suffix |
 | `--model <model>` | Model to use (default: `gpt-image-2.6-sunburst`) |
 | `--size <size>` | Output size; depends on the provider, see [Sizes and quality](#sizes-and-quality) |

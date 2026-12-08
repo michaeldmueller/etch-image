@@ -1,7 +1,7 @@
 {
   "name": "etch",
   "displayName": "Etch",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Generate and edit images from Claude Code with the etch CLI (OpenAI, Gemini, FLUX)",
   "author": {
     "name": "Michael Mueller",
