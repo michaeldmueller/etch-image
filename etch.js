@@ -6,7 +6,7 @@ import dotenv from "dotenv";
 import os from "os";
 import { fileURLToPath } from "url";
 import crypto from "crypto";
-import { MODELS, DEFAULT_MODEL, validateSize, validateQuality, validateBackground, printModels, printSizes } from "./models.js";
+import { MODELS, DEFAULT_MODEL, SIZES, SIZE_NOTES, QUALITIES, QUALITY_NOTES, BACKGROUNDS, GEMINI_BACKGROUND_MODELS, validateSize, validateQuality, validateBackground, printModels, printSizes } from "./models.js";
 import { generateOpenAI } from "./providers/openai.js";
 import { generateGemini } from "./providers/gemini.js";
 import { generateFlux } from "./providers/flux.js";
@@ -20,7 +20,7 @@ const CONFIG_PATH = path.join(CONFIG_DIR, "config.json");
 dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), ".env") });
 dotenv.config({ path: path.join(CONFIG_DIR, ".env") });
 
-const USAGE = 'Usage: etch [input_file ...] "prompt" [-o <output_file>] [-n <count>] [--model <model>] [--size <size>] [--quality <quality>] [--background <background>] [--open | --dont-open] [--json] [--force]';
+const USAGE = 'Usage: etch [input_file ...] "prompt" [-o <output_file>] [-n <count>] [--model <model>] [--size <size>] [--quality <quality>] [--background <background>] [--open | --dont-open] [--json] [--force]\nRun etch --help for all options and models.';
 
 // Exit codes: 1 usage or config error, 2 provider/API error, 3 request refused by content moderation.
 const EXIT = { usage: 1, api: 2, moderation: 3 };
@@ -156,6 +156,69 @@ function matchExtension(file, buffer, taken, force) {
   return candidate;
 }
 
+// Full help: everything an agent or a person needs to build a command without reading the README.
+function printHelp(defaultModel) {
+  const providers = [...new Set(Object.values(MODELS))];
+  const lines = [
+    "etch - generate and edit images with OpenAI, Gemini and FLUX",
+    "",
+    "Usage:",
+    '  etch "prompt" [options]                      generate an image',
+    '  etch <input_file ...> "prompt" [options]     edit or combine existing images',
+    "",
+    "Options:",
+    "  -o, --output <path>      Where to save (default: auto-named file in the current directory)",
+    `  -n, --count <n>          Number of images, 1 to ${MAX_COUNT} (default: 1)`,
+    `  --model <model>          Model to use (default: ${defaultModel})`,
+    "  --size <size>            Image size, see Sizes below",
+    "  --quality <quality>      Quality or resolution tier, see Quality below",
+    `  --background <bg>        ${BACKGROUNDS.join(", ")} (OpenAI models and ${[...GEMINI_BACKGROUND_MODELS].join(", ")})`,
+    "  --open, --dont-open      Open the result when done, or not",
+    "  --json                   Print one JSON object describing the result; errors are JSON on stderr",
+    "  --force                  Overwrite an existing output file",
+    "  --models                 List models",
+    "  --sizes                  List sizes by provider",
+    "  --config                 Show the config file path and effective defaults",
+    "  -h, --help               Show this help",
+    "",
+    "Models:",
+  ];
+  for (const provider of providers) {
+    lines.push(`  ${provider}:`);
+    for (const [name, p] of Object.entries(MODELS)) {
+      if (p === provider) lines.push(`    ${name}${name === defaultModel ? " (default)" : ""}`);
+    }
+  }
+  lines.push("", "Sizes (--size):");
+  for (const [provider, sizes] of Object.entries(SIZES)) {
+    lines.push(`  ${provider}: ${sizes.join(", ")}`);
+    if (SIZE_NOTES[provider]) lines.push(`    ${SIZE_NOTES[provider]}`);
+  }
+  lines.push("", "Quality (--quality):");
+  for (const [provider, qualities] of Object.entries(QUALITIES)) {
+    lines.push(`  ${provider}: ${qualities.join(", ")}`);
+    if (QUALITY_NOTES[provider]) lines.push(`    ${QUALITY_NOTES[provider]}`);
+  }
+  lines.push(
+    "  gemini: not supported",
+    "",
+    "Examples:",
+    '  etch "a lighthouse at dawn" -o lighthouse.png',
+    '  etch photo.jpg "make the sky purple" --model gemini-nano-banana-3',
+    '  etch "an app icon of a fox" --background transparent --json',
+    '  etch "cyberpunk city" --model flux-3-image --size 21:9 --quality 4k',
+    "",
+    "Output:",
+    "  The saved path is printed on stdout. The file extension always matches the image data,",
+    "  so -o out.png can be saved as out.jpg (Gemini returns JPEG for images without transparency).",
+    "  A request that returns several images saves them all, adding -2, -3, ... to the -o name.",
+    "",
+    "API keys: OPENAI_API_KEY, GEMINI_API_KEY, BFL_API_KEY, from the environment or ~/.config/etch/.env",
+    `Exit codes: ${EXIT.usage} usage or config error, ${EXIT.api} provider error, ${EXIT.moderation} refused by content moderation`,
+  );
+  console.log(lines.join("\n"));
+}
+
 function printConfig(settings) {
   console.log(`Config file: ${CONFIG_PATH}${fs.existsSync(CONFIG_PATH) ? "" : " (not found)"}\n`);
   console.log("Effective defaults:\n");
@@ -217,7 +280,7 @@ function parseArgs(argv) {
       printConfig(settings);
       process.exit(0);
     } else if (args[i] === "--help" || args[i] === "-h") {
-      console.log(USAGE);
+      printHelp(MODELS[settings.model] ? settings.model : DEFAULT_MODEL);
       process.exit(0);
     } else if (args[i].startsWith("-") && args[i].length > 1) {
       fail(`Unknown option: ${args[i]}\n${USAGE}`);
