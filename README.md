@@ -67,7 +67,7 @@ The result is saved as a PNG, or as a JPEG when the provider returns one (Gemini
 | `--model <model>` | Model to use (default: `gpt-image-2.6-sunburst`) |
 | `--size <size>` | Output size; depends on the provider, see [Sizes and quality](#sizes-and-quality) |
 | `--quality <quality>` | Quality level (OpenAI) or resolution tier (FLUX 3), see [Sizes and quality](#sizes-and-quality) |
-| `--background <background>` | Background style: `auto`, `opaque`, `transparent` (OpenAI and `gemini-nano-banana-3`) |
+| `--background <background>` | Background style: `auto`, `opaque`, `transparent` (OpenAI and `gemini-nano-banana-3`; an error on other models) |
 | `--open` | Open the image after it is saved (default when run from a terminal) |
 | `--dont-open` | Don't open the image after it is saved |
 | `--json` | Print the result as a JSON object instead of text |
@@ -88,7 +88,7 @@ What `--size` and `--quality` accept depends on the model. Run `etch --sizes` fo
 **Gemini**
 
 - Size: `1K`, `2K`, `4K`. `gemini-nano-banana-3` also accepts `8K`, `gemini-3.1-flash-image` also accepts `512px`, `gemini-3.1-flash-lite-image` only `1K`, and `gemini-2.5-flash-image` takes no size.
-- Quality: not supported.
+- Quality: not supported; passing `--quality` is an error.
 - A single request can return several images, for example when a `gemini-nano-banana-3` prompt asks to split an image into layers. All of them are saved; with `-o out.png` the extras are named `out-2.png`, `out-3.png`, and so on.
 
 **FLUX**

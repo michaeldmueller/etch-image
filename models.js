@@ -210,12 +210,25 @@ export function validateQuality(model, quality) {
     return `Invalid quality "${quality}" for ${model}.\nValid qualities: ${resolutions.join(", ")}`;
   }
   const qualities = QUALITIES[provider];
-  if (!qualities) return null;
+  if (!qualities) return `${model} does not accept a quality.`;
   const allowed = OPENAI_EXTENDED_QUALITY_MODELS.has(model)
     ? [...qualities, "xhigh", "max"]
     : qualities;
   if (allowed.includes(quality)) return null;
   return `Invalid quality "${quality}" for ${model}.\nValid qualities: ${allowed.join(", ")}`;
+}
+
+export const BACKGROUNDS = ["auto", "opaque", "transparent"];
+
+// Returns an error message, or null if the background is valid for the model.
+export function validateBackground(model, background) {
+  const provider = MODELS[model];
+  const supported = provider === "openai" || GEMINI_BACKGROUND_MODELS.has(model);
+  if (!supported) {
+    return `${model} does not accept a background. Only OpenAI models and ${[...GEMINI_BACKGROUND_MODELS].join(", ")} do.`;
+  }
+  if (BACKGROUNDS.includes(background)) return null;
+  return `Invalid background "${background}" for ${model}.\nValid backgrounds: ${BACKGROUNDS.join(", ")}`;
 }
 
 export function printModels() {

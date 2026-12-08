@@ -6,7 +6,7 @@ import dotenv from "dotenv";
 import os from "os";
 import { fileURLToPath } from "url";
 import crypto from "crypto";
-import { MODELS, DEFAULT_MODEL, validateSize, validateQuality, printModels, printSizes } from "./models.js";
+import { MODELS, DEFAULT_MODEL, validateSize, validateQuality, validateBackground, printModels, printSizes } from "./models.js";
 import { generateOpenAI } from "./providers/openai.js";
 import { generateGemini } from "./providers/gemini.js";
 import { generateFlux } from "./providers/flux.js";
@@ -256,6 +256,9 @@ function parseArgs(argv) {
 
   const qualityError = quality && validateQuality(model, quality);
   if (qualityError) fail(qualityError);
+
+  const backgroundError = background && validateBackground(model, background);
+  if (backgroundError) fail(backgroundError);
 
   // Without an explicit flag, open only when the configured default says so and a person is watching.
   if (open === null) open = settings.open && Boolean(process.stdout.isTTY) && !jsonMode;
