@@ -1,21 +1,23 @@
 export const MODELS = {
+  "gpt-image-2.6-sunburst": "openai",
+  "gpt-image-2.6-flare": "openai",
   "gpt-image-2.5-sunburst": "openai",
   "gpt-image-2.5-flare": "openai",
   "gpt-image-2": "openai",
-  "gpt-image-1.5": "openai",
-  "gpt-image-1": "openai",
-  "gpt-image-1-mini": "openai",
+  "gemini-nano-banana-3": "gemini",
   "gemini-nano-banana-2.1": "gemini",
   "gemini-3.1-flash-image": "gemini",
   "gemini-3.1-flash-lite-image": "gemini",
   "gemini-3-pro-image": "gemini",
   "gemini-2.5-flash-image": "gemini",
+  "flux-3.1-image": "flux",
   "flux-3-image": "flux",
   "flux-3-image-klein": "flux",
   "flux-2-pro": "flux",
   "flux-2-max": "flux",
   "flux-2-flex": "flux",
   "flux-2-klein-9b": "flux",
+  "flux-2-klein-9b-preview": "flux",
   "flux-2-klein-4b": "flux",
   "flux-2-pro-preview": "flux",
   "flux-kontext-pro": "flux",
@@ -26,18 +28,24 @@ export const MODELS = {
 };
 
 // FLUX endpoints differ in request shape. Each family: how size is expressed and how many input images it takes.
-//   flux3:   aspect_ratio (fixed list) + resolution tier via --quality, up to 10 reference images
+//   flux3:   aspect_ratio (fixed list) + resolution tier via --quality (tiers differ per model), up to 10 reference images
 //   flux2:   width/height, up to 8 input images (4 for klein)
 //   kontext: aspect_ratio (21:9 to 9:21), up to 4 input images
 //   ultra:   aspect_ratio (21:9 to 9:21), 1 reference image
 //   flux1:   width/height (multiples of 32, 256 to 1440), 1 reference image
+export const FLUX3_ASPECT_RATIOS = ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"];
+export const FLUX3_RESOLUTIONS = ["768sq", "1k", "1.5k", "2k", "4k"];
+export const FLUX31_RESOLUTIONS = ["1MP", "2MP", "4MP", "8MP", "12MP", "16MP", "1k", "2k", "4k", "hd", "fhd", "qhd", "uhd"];
+
 export const FLUX_FAMILIES = {
-  "flux-3-image": { family: "flux3", maxImages: 10 },
-  "flux-3-image-klein": { family: "flux3", maxImages: 10 },
+  "flux-3.1-image": { family: "flux3", maxImages: 10, resolutions: FLUX31_RESOLUTIONS },
+  "flux-3-image": { family: "flux3", maxImages: 10, resolutions: FLUX3_RESOLUTIONS },
+  "flux-3-image-klein": { family: "flux3", maxImages: 10, resolutions: FLUX3_RESOLUTIONS },
   "flux-2-pro": { family: "flux2", maxImages: 8 },
   "flux-2-max": { family: "flux2", maxImages: 8 },
   "flux-2-flex": { family: "flux2", maxImages: 8 },
   "flux-2-klein-9b": { family: "flux2", maxImages: 4 },
+  "flux-2-klein-9b-preview": { family: "flux2", maxImages: 4 },
   "flux-2-klein-4b": { family: "flux2", maxImages: 4 },
   "flux-2-pro-preview": { family: "flux2", maxImages: 8 },
   "flux-kontext-pro": { family: "kontext", maxImages: 4 },
@@ -47,32 +55,34 @@ export const FLUX_FAMILIES = {
   "flux-dev": { family: "flux1", maxImages: 1 },
 };
 
-export const FLUX3_ASPECT_RATIOS = ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"];
-export const FLUX3_RESOLUTIONS = ["768sq", "1k", "1.5k", "2k", "4k"];
-
-export const DEFAULT_MODEL = "gpt-image-2.5-sunburst";
+export const DEFAULT_MODEL = "gpt-image-2.6-sunburst";
 
 // OpenAI models that accept arbitrary WIDTHxHEIGHT sizes (gpt-image-2 and later).
 const OPENAI_CUSTOM_SIZE_MODELS = new Set([
   "gpt-image-2",
+  "gpt-image-2.6-sunburst",
+  "gpt-image-2.6-flare",
   "gpt-image-2.5-sunburst",
   "gpt-image-2.5-flare",
 ]);
 
 // OpenAI models that accept the "xhigh" and "max" quality levels.
 const OPENAI_EXTENDED_QUALITY_MODELS = new Set([
+  "gpt-image-2.6-sunburst",
+  "gpt-image-2.6-flare",
   "gpt-image-2.5-sunburst",
   "gpt-image-2.5-flare",
 ]);
 
 export const SIZES = {
   openai: ["auto", "1024x1024", "1536x1024", "1024x1536"],
-  gemini: ["512px", "1K", "2K", "4K"],
+  gemini: ["512px", "1K", "2K", "4K", "8K"],
   flux: ["aspect ratio W:H (e.g. 16:9)", "WIDTHxHEIGHT (FLUX 2, 1.1 and dev)"],
 };
 
 // Gemini models differ in which sizes they accept. Models not listed here take no size.
 const GEMINI_SIZES = {
+  "gemini-nano-banana-3": ["1K", "2K", "4K", "8K"],
   "gemini-nano-banana-2.1": ["1K", "2K", "4K"],
   "gemini-3.1-flash-image": ["512px", "1K", "2K", "4K"],
   "gemini-3.1-flash-lite-image": ["1K"],
@@ -81,22 +91,22 @@ const GEMINI_SIZES = {
 
 export const SIZE_NOTES = {
   openai: "gpt-image-2 and later also accept any WIDTHxHEIGHT (multiples of 16, aspect ratio 1:3 to 3:1, up to 3840x2160)",
-  gemini: "varies by model; gemini-2.5-flash-image takes no size",
+  gemini: "varies by model; 8K is gemini-nano-banana-3 only, gemini-2.5-flash-image takes no size",
   flux: `ratios 21:9 to 9:21; flux-3 models accept only ${FLUX3_ASPECT_RATIOS.join(", ")}`,
 };
 
 // Published per-1M-token prices (USD) used to estimate OpenAI and Gemini costs.
 // Providers change prices without notice, so these are estimates. FLUX reports exact cost.
 export const OPENAI_RATES = {
+  "gpt-image-2.6-sunburst": { textIn: 5, imageIn: 8, imageOut: 30 },
+  "gpt-image-2.6-flare": { textIn: 5, imageIn: 8, imageOut: 30 },
   "gpt-image-2.5-sunburst": { textIn: 5, imageIn: 8, imageOut: 30 },
   "gpt-image-2.5-flare": { textIn: 5, imageIn: 8, imageOut: 30 },
   "gpt-image-2": { textIn: 5, imageIn: 8, imageOut: 30 },
-  "gpt-image-1.5": { textIn: 5, imageIn: 8, imageOut: 32 },
-  "gpt-image-1": { textIn: 5, imageIn: 10, imageOut: 40 },
-  "gpt-image-1-mini": { textIn: 2, imageIn: 2.5, imageOut: 8 },
 };
 
 export const GEMINI_RATES = {
+  "gemini-nano-banana-3": { in: 1.5, out: 30 },
   "gemini-nano-banana-2.1": { in: 1.5, out: 30 },
   "gemini-3.1-flash-image": { in: 0.5, out: 60 },
   "gemini-3.1-flash-lite-image": { in: 0.25, out: 30 },
@@ -110,8 +120,8 @@ export const QUALITIES = {
 };
 
 export const QUALITY_NOTES = {
-  openai: "gpt-image-2.5 models also accept xhigh and max",
-  flux: "resolution tier, flux-3 models only",
+  openai: "gpt-image-2.5 and 2.6 models also accept xhigh and max",
+  flux: `resolution tier, flux-3 models only; flux-3.1-image takes ${FLUX31_RESOLUTIONS.join(", ")}`,
 };
 
 const OPENAI_MAX_WIDTH = 3840;
@@ -190,8 +200,11 @@ export function validateSize(model, size) {
 // Returns an error message, or null if the quality is valid for the model.
 export function validateQuality(model, quality) {
   const provider = MODELS[model];
-  if (provider === "flux" && FLUX_FAMILIES[model].family !== "flux3") {
-    return `${model} does not accept a quality. Only flux-3 models do (${FLUX3_RESOLUTIONS.join(", ")}).`;
+  if (provider === "flux") {
+    const { resolutions } = FLUX_FAMILIES[model];
+    if (!resolutions) return `${model} does not accept a quality. Only flux-3 models do.`;
+    if (resolutions.includes(quality)) return null;
+    return `Invalid quality "${quality}" for ${model}.\nValid qualities: ${resolutions.join(", ")}`;
   }
   const qualities = QUALITIES[provider];
   if (!qualities) return null;

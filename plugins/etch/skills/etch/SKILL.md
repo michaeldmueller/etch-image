@@ -38,7 +38,7 @@ etch --json photo.jpg "remove the background and make it transparent" --backgrou
 The command prints one JSON object on stdout:
 
 ```json
-{"path":"/abs/path/etch-20261022-101500-k8v1.png","paths":["..."],"mode":"generate","provider":"openai","model":"gpt-image-2.5-sunburst","size":null,"quality":null,"background":null,"inputs":[],"elapsed_ms":11840,"cost_usd":0.0412,"cost_estimated":true}
+{"path":"/abs/path/etch-20261022-101500-k8v1.png","paths":["..."],"mode":"generate","provider":"openai","model":"gpt-image-2.6-sunburst","size":null,"quality":null,"background":null,"inputs":[],"elapsed_ms":11840,"cost_usd":0.0412,"cost_estimated":true}
 ```
 
 Report `path` (or every entry in `paths`) to the user, and quote `cost_usd`. Runs take 10 to 60 seconds, so do not retry on slowness.
@@ -49,15 +49,15 @@ Report `path` (or every entry in `paths`) to the user, and quote `cost_usd`. Run
 |------|-----|
 | `-o <path>` | Save to a specific file. Pick a descriptive name inside the project when the image will be used there. Without it, the file is auto-named in the current directory |
 | `-n <count>` | Generate 1 to 10 images in one run. With `-o`, files get `-1`, `-2`, ... suffixes |
-| `--model <model>` | Default is `gpt-image-2.5-sunburst`. Run `etch --models` for the list |
-| `--size <size>` | OpenAI: `1024x1024`, `1536x1024`, `1024x1536`, or any `WIDTHxHEIGHT` up to `3840x2160` on `gpt-image-2` and later. Gemini: `1K`, `2K`, `4K`. FLUX: an aspect ratio like `16:9`. Run `etch --sizes` for details |
-| `--quality <q>` | OpenAI: `low`, `medium`, `high` (`xhigh`, `max` on `gpt-image-2.5`). FLUX 3: `768sq`, `1k`, `1.5k`, `2k`, `4k` |
+| `--model <model>` | Default is `gpt-image-2.6-sunburst`. Run `etch --models` for the list |
+| `--size <size>` | OpenAI: `1024x1024`, `1536x1024`, `1024x1536`, or any `WIDTHxHEIGHT` up to `3840x2160` on `gpt-image-2` and later. Gemini: `1K`, `2K`, `4K` (`8K` on `gemini-nano-banana-3`). FLUX: an aspect ratio like `16:9`. Run `etch --sizes` for details |
+| `--quality <q>` | OpenAI: `low`, `medium`, `high` (`xhigh`, `max` on `gpt-image-2.5` and `2.6`). FLUX 3: `768sq`, `1k`, `1.5k`, `2k`, `4k`. FLUX 3.1: `1MP` to `16MP`, `1k`, `2k`, `4k` |
 | `--background transparent` | Transparent PNG, OpenAI only. Use for icons and logos |
 | `--force` | Overwrite an existing output file. Only pass it when the user asked to replace the file |
 
 ## Rules
 
-- Each run costs real money (a few cents to a few dollars at top quality and size). Make one image unless the user asks for variations, and ask before generating more than four or using `--quality max` or 4K sizes.
+- Each run costs real money (a few cents to a few dollars at top quality and size). Make one image unless the user asks for variations, and ask before generating more than four or using `--quality max` or 4K and larger sizes.
 - Write prompts that describe the subject, style, composition, colors, and background explicitly. The model only sees the prompt, not the conversation.
 - To edit or restyle an existing image, pass it as an input file rather than describing it in the prompt.
 - When the output file already exists, the command exits with code 1 instead of overwriting. Choose another name or confirm with the user before adding `--force`.

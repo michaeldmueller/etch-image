@@ -25,9 +25,9 @@ You'll need an API key for the provider you want to use in `~/.config/etch/.env`
 
 | Provider | Models |
 |----------|--------|
-| OpenAI | <ul><li>gpt-image-2.5-sunburst</li><li>gpt-image-2.5-flare</li><li>gpt-image-2</li><li>gpt-image-1.5</li><li>gpt-image-1</li><li>gpt-image-1-mini</li></ul> |
-| Gemini | <ul><li>gemini-nano-banana-2.1</li><li>gemini-3.1-flash-image</li><li>gemini-3.1-flash-lite-image</li><li>gemini-3-pro-image</li><li>gemini-2.5-flash-image</li></ul> |
-| FLUX (Black Forest Labs) | <ul><li>flux-3-image</li><li>flux-3-image-klein</li><li>flux-2-pro</li><li>flux-2-max</li><li>flux-2-flex</li><li>flux-2-klein-9b</li><li>flux-2-klein-4b</li><li>flux-2-pro-preview</li><li>flux-kontext-pro</li><li>flux-kontext-max</li><li>flux-pro-1.1</li><li>flux-pro-1.1-ultra</li><li>flux-dev</li></ul> |
+| OpenAI | <ul><li>gpt-image-2.6-sunburst</li><li>gpt-image-2.6-flare</li><li>gpt-image-2.5-sunburst</li><li>gpt-image-2.5-flare</li><li>gpt-image-2</li></ul> |
+| Gemini | <ul><li>gemini-nano-banana-3</li><li>gemini-nano-banana-2.1</li><li>gemini-3.1-flash-image</li><li>gemini-3.1-flash-lite-image</li><li>gemini-3-pro-image</li><li>gemini-2.5-flash-image</li></ul> |
+| FLUX (Black Forest Labs) | <ul><li>flux-3.1-image</li><li>flux-3-image</li><li>flux-3-image-klein</li><li>flux-2-pro</li><li>flux-2-max</li><li>flux-2-flex</li><li>flux-2-klein-9b</li><li>flux-2-klein-9b-preview</li><li>flux-2-klein-4b</li><li>flux-2-pro-preview</li><li>flux-kontext-pro</li><li>flux-kontext-max</li><li>flux-pro-1.1</li><li>flux-pro-1.1-ultra</li><li>flux-dev</li></ul> |
 
 ## Setup
 
@@ -64,7 +64,7 @@ The result is saved as a PNG. Pass `-o <path>` to choose the file, or leave it o
 |------|-------------|
 | `-o, --output <path>` | Where to save the image (default: an auto-named PNG in the current directory). Never overwrites an existing file unless `--force` is given |
 | `-n, --count <n>` | Number of images to generate, 1 to 10 (default: 1). With `-o`, files get a `-1`, `-2`, ... suffix |
-| `--model <model>` | Model to use (default: `gpt-image-2.5-sunburst`) |
+| `--model <model>` | Model to use (default: `gpt-image-2.6-sunburst`) |
 | `--size <size>` | Output size; depends on the provider, see [Sizes and quality](#sizes-and-quality) |
 | `--quality <quality>` | Quality level (OpenAI) or resolution tier (FLUX 3), see [Sizes and quality](#sizes-and-quality) |
 | `--background <background>` | Background style (OpenAI only) |
@@ -83,17 +83,17 @@ What `--size` and `--quality` accept depends on the model. Run `etch --sizes` fo
 **OpenAI**
 
 - Size: `auto`, `1024x1024`, `1536x1024`, `1024x1536`. `gpt-image-2` and later also accept any `WIDTHxHEIGHT` (multiples of 16, aspect ratio 1:3 to 3:1, up to `3840x2160`).
-- Quality: `auto`, `low`, `medium`, `high`. `gpt-image-2.5` models also accept `xhigh` and `max`.
+- Quality: `auto`, `low`, `medium`, `high`. `gpt-image-2.5` and `gpt-image-2.6` models also accept `xhigh` and `max`.
 
 **Gemini**
 
-- Size: `1K`, `2K`, `4K`. `gemini-3.1-flash-image` also accepts `512px`, `gemini-3.1-flash-lite-image` only `1K`, and `gemini-2.5-flash-image` takes no size.
+- Size: `1K`, `2K`, `4K`. `gemini-nano-banana-3` also accepts `8K`, `gemini-3.1-flash-image` also accepts `512px`, `gemini-3.1-flash-lite-image` only `1K`, and `gemini-2.5-flash-image` takes no size.
 - Quality: not supported.
 
 **FLUX**
 
 - Size: an aspect ratio like `16:9`, from 21:9 to 9:21. `flux-3` models take a fixed list of ratios (see `--sizes`). FLUX 2, 1.1 and dev also accept `WIDTHxHEIGHT`; a ratio is converted to about 1 megapixel for these models.
-- Quality: `flux-3` models only, as a resolution tier: `768sq`, `1k`, `1.5k`, `2k`, `4k`.
+- Quality: `flux-3` models only, as a resolution tier: `768sq`, `1k`, `1.5k`, `2k`, `4k`. `flux-3.1-image` instead takes `1MP`, `2MP`, `4MP`, `8MP`, `12MP`, `16MP`, `1k`, `2k`, `4k`, `hd`, `fhd`, `qhd`, `uhd`.
 
 ### Configuration
 
@@ -128,7 +128,7 @@ etch --json "a red cube" | jq -r .path
 ```
 
 ```json
-{"path":"/Users/you/etch-20261021-143210-k8v1.png","paths":["/Users/you/etch-20261021-143210-k8v1.png"],"mode":"generate","provider":"openai","model":"gpt-image-2.5-sunburst","size":null,"quality":null,"background":null,"inputs":[],"elapsed_ms":11840,"cost_usd":0.0412,"cost_estimated":true}
+{"path":"/Users/you/etch-20261021-143210-k8v1.png","paths":["/Users/you/etch-20261021-143210-k8v1.png"],"mode":"generate","provider":"openai","model":"gpt-image-2.6-sunburst","size":null,"quality":null,"background":null,"inputs":[],"elapsed_ms":11840,"cost_usd":0.0412,"cost_estimated":true}
 ```
 
 Exit codes:
@@ -169,7 +169,7 @@ etch source.png "make the sky purple"
 Use a specific model:
 
 ```bash
-etch source.png "make the sky purple" --model gemini-nano-banana-2.1
+etch source.png "make the sky purple" --model gemini-nano-banana-3
 ```
 
 Specify size and quality:
@@ -178,7 +178,7 @@ Specify size and quality:
 etch source.png "add a sunset" --size 1536x1024 --quality high
 ```
 
-Generate a 4K widescreen image with the top quality setting (`gpt-image-2.5` models only):
+Generate a 4K widescreen image with the top quality setting (`gpt-image-2.5` and `gpt-image-2.6` models only):
 
 ```bash
 etch "a city skyline at dusk" --size 3840x2160 --quality max -o output/skyline.png
