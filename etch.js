@@ -117,6 +117,23 @@ function outputPaths(output, count, outputDir) {
   return Array.from({ length: count }, (_, i) => `${base}-${i + 1}${ext}`);
 }
 
+// Names for images beyond the requested count (one request can return several, e.g. a layer split).
+// An explicit -o continues the -N numbering; existing files are skipped unless --force is set.
+function extraOutputPaths(taken, extra, { output, outputDir, force }) {
+  const paths = [];
+  const used = new Set(taken);
+  const ext = output ? path.extname(output) : "";
+  const base = output ? output.slice(0, output.length - ext.length) : "";
+  let n = taken.length;
+  while (paths.length < extra) {
+    const candidate = output ? `${base}-${++n}${ext}` : defaultOutputPath(outputDir);
+    if (used.has(candidate) || (!force && fs.existsSync(candidate))) continue;
+    used.add(candidate);
+    paths.push(candidate);
+  }
+  return paths;
+}
+
 function printConfig(settings) {
   console.log(`Config file: ${CONFIG_PATH}${fs.existsSync(CONFIG_PATH) ? "" : " (not found)"}\n`);
   console.log("Effective defaults:\n");
@@ -227,7 +244,7 @@ function parseArgs(argv) {
   // Without an explicit flag, open only when the configured default says so and a person is watching.
   if (open === null) open = settings.open && Boolean(process.stdout.isTTY) && !jsonMode;
 
-  return { outputs, prompt, sourceImages, provider, model, size, background, quality, count, open };
+  return { outputs, prompt, sourceImages, provider, model, size, background, quality, count, open, naming: { output, outputDir, force } };
 }
 
 const GENERATORS = {
@@ -237,7 +254,7 @@ const GENERATORS = {
 };
 
 async function main() {
-  const { outputs, prompt, sourceImages, provider, model, size, background, quality, count, open } = parseArgs(process.argv);
+  const { outputs, prompt, sourceImages, provider, model, size, background, quality, count, open, naming } = parseArgs(process.argv);
 
   for (const dir of new Set(outputs.map((file) => path.dirname(path.resolve(file))))) {
     fs.mkdirSync(dir, { recursive: true });
@@ -272,7 +289,9 @@ async function main() {
   const elapsedMs = Date.now() - started;
 
   // When some images failed, the ones that succeeded still take the first output names.
+  // A request that returned several images gets extra names after the requested ones.
   const saved = outputs.slice(0, buffers.length);
+  if (buffers.length > saved.length) saved.push(...extraOutputPaths(saved, buffers.length - saved.length, naming));
   saved.forEach((file, idx) => fs.writeFileSync(file, buffers[idx]));
   clearSpinner();
 

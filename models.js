@@ -89,6 +89,9 @@ const GEMINI_SIZES = {
   "gemini-3-pro-image": ["1K", "2K", "4K"],
 };
 
+// Gemini models that accept a background (auto, opaque, transparent).
+export const GEMINI_BACKGROUND_MODELS = new Set(["gemini-nano-banana-3"]);
+
 export const SIZE_NOTES = {
   openai: "gpt-image-2 and later also accept any WIDTHxHEIGHT (multiples of 16, aspect ratio 1:3 to 3:1, up to 3840x2160)",
   gemini: "varies by model; 8K is gemini-nano-banana-3 only, gemini-2.5-flash-image takes no size",

@@ -1,6 +1,6 @@
 import fs from "fs";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { GEMINI_RATES } from "../models.js";
+import { GEMINI_RATES, GEMINI_BACKGROUND_MODELS } from "../models.js";
 import { runBatch } from "./batch.js";
 
 // Estimates cost from token usage and the published per-token rates.
@@ -11,27 +11,29 @@ function estimateCost(model, usage) {
   return { usd, estimated: true };
 }
 
-async function requestOne(genModel, model, contents, size) {
+// A single response can hold several images (layer decomposition, multi-object segmentation), so all are kept.
+async function requestOne(genModel, model, contents, size, background) {
+  const imageConfig = {
+    ...(size && { imageSize: size }),
+    ...(background && GEMINI_BACKGROUND_MODELS.has(model) && { background }),
+  };
+
   const result = await genModel.generateContent({
     contents,
     generationConfig: {
       responseModalities: ["TEXT", "IMAGE"],
-      ...(size && { imageConfig: { imageSize: size } }),
+      ...(Object.keys(imageConfig).length > 0 && { imageConfig }),
     },
   });
 
-  const parts = result.response.candidates[0].content.parts;
-  for (const part of parts) {
-    if (part.inlineData) {
-      return { buffer: Buffer.from(part.inlineData.data, "base64"), cost: estimateCost(model, result.response.usageMetadata) };
-    }
-  }
-
-  throw new Error("Gemini returned no image data");
+  const parts = result.response.candidates?.[0]?.content?.parts ?? [];
+  const buffers = parts.filter((part) => part.inlineData).map((part) => Buffer.from(part.inlineData.data, "base64"));
+  if (buffers.length === 0) throw new Error("Gemini returned no image data");
+  return { buffers, cost: estimateCost(model, result.response.usageMetadata) };
 }
 
-// Gemini returns one image per request, so several images mean several concurrent requests.
-export async function generateGemini({ prompt, sourceImages, model, size, count }) {
+// Gemini takes one request per generation, so several images mean several concurrent requests.
+export async function generateGemini({ prompt, sourceImages, model, size, background, count }) {
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
   const genModel = genAI.getGenerativeModel({ model });
 
@@ -42,5 +44,5 @@ export async function generateGemini({ prompt, sourceImages, model, size, count 
   });
   const contents = [{ role: "user", parts: [...imageParts, { text: prompt }] }];
 
-  return runBatch(count, () => requestOne(genModel, model, contents, size));
+  return runBatch(count, () => requestOne(genModel, model, contents, size, background));
 }

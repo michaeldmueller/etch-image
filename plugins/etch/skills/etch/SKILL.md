@@ -52,7 +52,7 @@ Report `path` (or every entry in `paths`) to the user, and quote `cost_usd`. Run
 | `--model <model>` | Default is `gpt-image-2.6-sunburst`. Run `etch --models` for the list |
 | `--size <size>` | OpenAI: `1024x1024`, `1536x1024`, `1024x1536`, or any `WIDTHxHEIGHT` up to `3840x2160` on `gpt-image-2` and later. Gemini: `1K`, `2K`, `4K` (`8K` on `gemini-nano-banana-3`). FLUX: an aspect ratio like `16:9`. Run `etch --sizes` for details |
 | `--quality <q>` | OpenAI: `low`, `medium`, `high` (`xhigh`, `max` on `gpt-image-2.5` and `2.6`). FLUX 3: `768sq`, `1k`, `1.5k`, `2k`, `4k`. FLUX 3.1: `1MP` to `16MP`, `1k`, `2k`, `4k` |
-| `--background transparent` | Transparent PNG, OpenAI only. Use for icons and logos |
+| `--background transparent` | Transparent PNG, OpenAI and `gemini-nano-banana-3` only. Use for icons and logos |
 | `--force` | Overwrite an existing output file. Only pass it when the user asked to replace the file |
 
 ## Rules
